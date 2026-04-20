@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Yoğunluk Hesaplayıcı</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f4ff; min-height: 100vh; padding: 16px; }
+h1 { text-align: center; color: #3949ab; font-size: 20px; margin-bottom: 20px; padding-top: 10px; }
+.card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+label { display: block; font-size: 13px; color: #5c6bc0; font-weight: bold; margin-bottom: 5px; }
+input { width: 100%; padding: 11px; border: 1.5px solid #c5cae9; border-radius: 8px; font-size: 16px; color: #1a237e; outline: none; }
+input:focus { border-color: #3949ab; }
+.btn-hesapla { width: 100%; background: #3949ab; color: white; border: none; border-radius: 10px; padding: 14px; font-size: 17px; font-weight: bold; margin-bottom: 10px; cursor: pointer; }
+.btn-temizle { width: 100%; background: white; color: #7986cb; border: 1.5px solid #c5cae9; border-radius: 10px; padding: 11px; font-size: 15px; cursor: pointer; }
+.sonuc { background: white; border-radius: 12px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); display: none; text-align: center; }
+.sonuc-text { font-size: 17px; font-weight: bold; line-height: 1.8; }
+.hata { background: #ffebee; border-radius: 10px; padding: 12px; color: #c62828; font-size: 14px; display: none; margin-bottom: 10px; text-align: center; }
+</style>
+</head>
+<body>
+<h1>Yoğunluk Hesaplayıcı</h1>
+
+<div class="card">
+  <label>Kütle (g)</label>
+  <input type="number" id="kutle" placeholder="örn: 150" inputmode="decimal">
+</div>
+<div class="card">
+  <label>Hacim (cm³)</label>
+  <input type="number" id="hacim" placeholder="örn: 100" inputmode="decimal">
+</div>
+<div class="card">
+  <label>Sıvı Yoğunluğu (g/cm³)</label>
+  <input type="number" id="sivi" placeholder="örn: 1.0 (su)" inputmode="decimal">
+</div>
+
+<div class="hata" id="hata">⚠ Lütfen tüm alanlara sıfırdan büyük değer girin!</div>
+
+<button class="btn-hesapla" onclick="hesapla()">HESAPLA</button>
+<button class="btn-temizle" onclick="temizle()">Temizle</button>
+
+<div class="sonuc" id="sonuc">
+  <div class="sonuc-text" id="sonucText"></div>
+</div>
+
+<script>
+function hesapla() {
+  var hataEl = document.getElementById('hata');
+  var sonucEl = document.getElementById('sonuc');
+  var sonucText = document.getElementById('sonucText');
+  hataEl.style.display = 'none';
+  sonucEl.style.display = 'none';
+
+  var m = parseFloat(document.getElementById('kutle').value);
+  var v = parseFloat(document.getElementById('hacim').value);
+  var sd = parseFloat(document.getElementById('sivi').value);
+
+  if (isNaN(m) || isNaN(v) || isNaN(sd) || m <= 0 || v <= 0 || sd <= 0) {
+    hataEl.style.display = 'block';
+    return;
+  }
+
+  var cisimD = m / v;
+  var oran = (cisimD / sd) * 100;
+  var durum, renk;
+
+  if (oran > 100) {
+    oran = 100;
+    durum = 'BATAR';
+    renk = '#c62828';
+  } else if (Math.round(oran * 100) / 100 === 100) {
+    durum = 'ASKIDA';
+    renk = '#e65100';
+  } else {
+    durum = 'YÜZER';
+    renk = '#2e7d32';
+  }
+
+  sonucText.style.color = renk;
+  sonucText.innerHTML =
+    'Cisim Yoğunluğu: ' + cisimD.toFixed(2) + ' g/cm³<br>' +
+    'Batan Kısım: %' + oran.toFixed(1) + '<br>' +
+    'Durum: ' + durum;
+
+  sonucEl.style.display = 'block';
+}
+
+function temizle() {
+  document.getElementById('kutle').value = '';
+  document.getElementById('hacim').value = '';
+  document.getElementById('sivi').value = '';
+  document.getElementById('sonuc').style.display = 'none';
+  document.getElementById('hata').style.display = 'none';
+}
+</script>
+</body>
+</html>
